@@ -28,12 +28,8 @@ On phones the web app itself behaves like an app too: installable (web manifest)
 
 ## Deploy (Vercel)
 
-The Vercel project `what-if` has root directory `apps/web`. Build locally and deploy the prebuilt output.
-`GIT_DIR` is pointed away so the commit author (a work email not on the Vercel account) isn't attached, which Vercel would block:
-
-```bash
-npx vercel build --prod && GIT_DIR=/nonexistent npx vercel deploy --prebuilt --prod
-```
+Pushing to `main` deploys automatically. The Vercel project `what-if` builds from root directory `apps/web` (Next.js, Node 24).
+Commits in this repo use the GitHub noreply address, which Vercel recognises; a work email as commit author would be blocked.
 
 ## Layout
 
