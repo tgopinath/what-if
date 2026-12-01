@@ -26,6 +26,15 @@ zsh android-app/build.sh   # → android-app/what-if.apk (stop `npm run dev` fir
 
 On phones the web app itself behaves like an app too: installable (web manifest), top app bar and bottom tabs, safe-area spacing, no tap-zoom, Android back button support.
 
+## Deploy (Vercel)
+
+The Vercel project `what-if` has root directory `apps/web`. Build locally and deploy the prebuilt output.
+`GIT_DIR` is pointed away so the commit author (a work email not on the Vercel account) isn't attached, which Vercel would block:
+
+```bash
+npx vercel build --prod && GIT_DIR=/nonexistent npx vercel deploy --prebuilt --prod
+```
+
 ## Layout
 
 ```
