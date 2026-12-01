@@ -16,10 +16,21 @@ npm run build      # production build of the web app
 Optional: copy `apps/web/.env.example` to `apps/web/.env.local` and set `OPENAI_API_KEY` to enable
 the AI explorer for questions no model covers. Everything else runs offline.
 
+## Android app
+
+The APK bundles the whole app, so it works offline. The engine runs on the phone; only the optional AI explorer needs a server, and it shows as off in the APK.
+
+```bash
+zsh android-app/build.sh   # → android-app/what-if.apk (stop `npm run dev` first; both use apps/web/.next)
+```
+
+On phones the web app itself behaves like an app too: installable (web manifest), top app bar and bottom tabs, safe-area spacing, no tap-zoom, Android back button support.
+
 ## Layout
 
 ```
 apps/web            Next.js app (Home, Explore, Lab, Parallel Futures, My Simulations, Discover, Profile, Model registry)
+android-app         Capacitor shell that packages the offline web build as an APK
 packages/engine     Shared TypeScript simulation engine: contracts, pipeline, plugins, tests
 supabase/migrations Postgres schema with row-level security
 docs/ARCHITECTURE.md Product architecture, pipeline, contracts, design system, roadmap

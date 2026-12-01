@@ -1,0 +1,6 @@
+{
+  "appId": "com.gopinath.whatif",
+  "appName": "What if?",
+  "webDir": "../apps/web/out",
+  "android": { "backgroundColor": "#f5f3ee" }
+}

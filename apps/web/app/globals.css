@@ -110,6 +110,21 @@
 }
 
 html, body { background: var(--bg); color: var(--ink); }
+
+/* ---------- Mobile-app behaviour ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+a, button, select, input, label, [role="tab"], [role="link"] { touch-action: manipulation; }
+.app-topbar { padding-top: env(safe-area-inset-top); }
+.app-tabbar { padding-bottom: env(safe-area-inset-bottom); }
+.app-main { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+@media (min-width: 768px) { .app-main { padding-bottom: 40px; } }
+@media (max-width: 767px) {
+  /* No accidental zoom on focus; native-feeling text selection only where it matters. */
+  input, select, textarea { font-size: 16px !important; }
+  nav, header, button, [role="tab"] { -webkit-user-select: none; user-select: none; }
+  input[type="range"] { height: 28px; }
+}
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 ::selection { background: var(--accent-soft); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }

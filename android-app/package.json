@@ -1,0 +1,14 @@
+{
+  "name": "what-if-android",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "@capacitor/android": "^8.6.0",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/cli": "^8.6.0",
+    "@capacitor/core": "^8.6.0"
+  },
+  "scripts": {
+    "build": "sh build.sh"
+  }
+}
