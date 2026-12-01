@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+/* ================================================================
+   WHAT IF? design tokens
+   Ink on paper by day, ink-black sky by night. One electric accent
+   for "possibility", and a fixed evidence scale that never changes
+   meaning anywhere in the product.
+   ================================================================ */
+:root {
+  --bg: #f5f3ee;
+  --surface: #fffdf9;
+  --surface-2: #efece5;
+  --line: #e2ded4;
+  --line-strong: #cfc9bc;
+  --ink: #17151c;
+  --ink-2: #4a4652;
+  --ink-3: #807a88;
+  --accent: #4a3aff;
+  --accent-ink: #ffffff;
+  --accent-soft: #e9e6ff;
+  --focus: #4a3aff;
+
+  /* Evidence scale (strongest → weakest) */
+  --ev-established: #127a5a;
+  --ev-evidence: #1c64c8;
+  --ev-model: #4a3aff;
+  --ev-conditional: #b7791f;
+  --ev-speculative: #c2410c;
+  --ev-fictional: #9333ea;
+
+  /* Chart series */
+  --c1: #4a3aff;
+  --c2: #e0752d;
+  --c3: #129f80;
+  --c4: #c0398a;
+
+  --radius: 14px;
+  --shadow: 0 1px 0 rgba(23, 21, 28, 0.04), 0 8px 24px -12px rgba(23, 21, 28, 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d0c11;
+    --surface: #15141b;
+    --surface-2: #1c1b24;
+    --line: #2a2833;
+    --line-strong: #3a3845;
+    --ink: #f1eff6;
+    --ink-2: #bdb8c8;
+    --ink-3: #87829a;
+    --accent: #8f84ff;
+    --accent-ink: #0d0c11;
+    --accent-soft: #24204a;
+    --focus: #a59cff;
+    --ev-established: #3cc79a;
+    --ev-evidence: #5a9cf2;
+    --ev-model: #8f84ff;
+    --ev-conditional: #e2a84a;
+    --ev-speculative: #f2834a;
+    --ev-fictional: #c084fc;
+    --c1: #8f84ff;
+    --c2: #f29a5a;
+    --c3: #3cc79a;
+    --c4: #ee7fc0;
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d0c11;
+  --surface: #15141b;
+  --surface-2: #1c1b24;
+  --line: #2a2833;
+  --line-strong: #3a3845;
+  --ink: #f1eff6;
+  --ink-2: #bdb8c8;
+  --ink-3: #87829a;
+  --accent: #8f84ff;
+  --accent-ink: #0d0c11;
+  --accent-soft: #24204a;
+  --focus: #a59cff;
+  --ev-established: #3cc79a;
+  --ev-evidence: #5a9cf2;
+  --ev-model: #8f84ff;
+  --ev-conditional: #e2a84a;
+  --ev-speculative: #f2834a;
+  --ev-fictional: #c084fc;
+  --c1: #8f84ff;
+  --c2: #f29a5a;
+  --c3: #3cc79a;
+  --c4: #ee7fc0;
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), ui-serif, Georgia, serif;
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
+  --radius-card: var(--radius);
+}
+
+html, body { background: var(--bg); color: var(--ink); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent-soft); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+input[type="range"] { accent-color: var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise 0.35s ease-out both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
