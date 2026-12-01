@@ -85,7 +85,7 @@ export const trees: ModelPlugin = {
       metrics: [
         { key: "alive", label: `Trees alive after ${years} years`, value: Math.round(alive[years]), baseline: n0, evidence: "model", trace: { formula: "N(t) = N₀ × s₁ × (1 − m)^(t−1)", values: { N0: n0, s1: `${s1 * 100}%`, m: `${mort * 100}%` } } },
         { key: "stock", label: "CO₂ stored", value: sig(finalStock), unit: "tonnes", evidence: "model", trace: { formula: "Σ trees × Cmax ÷ (1 + e^(−k(t − t₅₀)))", values: { Cmax: `${S.cmax} t`, k: S.k, t50: S.t50 } } },
-        { key: "rate", label: "CO₂ absorbed in the final year", value: sig(annual), unit: "t/yr", evidence: "model", trace: { formula: "stock(t) − stock(t−1)" } },
+        { key: "rate", label: "Net change in stored CO₂, final year", value: sig(annual), unit: "t/yr", evidence: "model", trace: { formula: "stock(t) − stock(t−1); negative when trees lost outweigh growth of the rest" } },
         { key: "peak", label: "Fastest yearly absorption", value: sig(peakRate), unit: "t/yr", evidence: "model", trace: { formula: "max over t of stock(t) − stock(t−1)" } },
         { key: "area", label: "Land needed", value: sig(area), unit: "hectares", evidence: "established", trace: { formula: "trees × spacing² ÷ 10,000", values: { spacing: `${inputs.spacing} m` } } },
         { key: "water", label: "Water used per year at the end", value: sig(waterM3), unit: "m³", evidence: "speculative", trace: { formula: `trees × ${S.water} L/day × maturity × 365`, values: { maturity: sig(maturity, 2) } } },
