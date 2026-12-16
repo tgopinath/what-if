@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { Lightbulb } from "lucide-react";
 import { useState } from "react";
 import { EV_VAR, Evidence, fmt } from "./ui";
+import { progress } from "@/lib/progress";
 
 /* ---------- Metrics with traceable calculations ---------- */
 
@@ -13,7 +14,7 @@ export function Metrics({ metrics }: { metrics: Metric[] }) {
   return (
     <div className="grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 xl:grid-cols-3">
       {metrics.map((m) => (
-        <button key={m.key} onClick={() => setOpen(open === m.key ? null : m.key)} aria-expanded={open === m.key}
+        <button key={m.key} onClick={() => { if (open !== m.key) progress.openedTrace(); setOpen(open === m.key ? null : m.key); }} aria-expanded={open === m.key}
           className="cursor-pointer bg-surface p-4 text-left transition-colors hover:bg-surface-2">
           <div className="flex items-start justify-between gap-2">
             <span className="text-xs text-ink-2">{m.label}</span>

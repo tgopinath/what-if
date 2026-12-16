@@ -1,6 +1,8 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Trophy } from "lucide-react";
+import { progress } from "@/lib/progress";
 
 type CapApp = { addListener: (e: string, cb: (d: { canGoBack: boolean }) => void) => Promise<{ remove: () => void }> | { remove: () => void }; exitApp: () => void };
 
@@ -30,5 +32,16 @@ export function AppShell() {
     return () => handle?.remove();
   }, [router]);
 
-  return null;
+  // Goals and achievements: a short toast when one is earned
+  const [earned, setEarned] = useState<string | null>(null);
+  useEffect(() => progress.onEarned((a) => {
+    setEarned(a.map((x) => x.title).join(", "));
+    window.setTimeout(() => setEarned(null), 3200);
+  }), []);
+
+  return earned ? (
+    <div role="status" className="fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full bg-ink px-4 py-2 text-[13px] text-bg shadow-lg md:bottom-8">
+      <Trophy size={14} /> Achievement: {earned}
+    </div>
+  ) : null;
 }

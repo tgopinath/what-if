@@ -16,6 +16,10 @@ export { classify, DOMAIN_LEXICON } from "./domains";
 export { review } from "./safety";
 export type { SafetyReview } from "./safety";
 export { defaults, validate } from "./util";
+export { toStory, storyEvidenceLabel } from "./story";
+export type { StoryPart } from "./story";
+export { ACHIEVEMENTS, achievements, newlyEarned } from "./achievements";
+export type { Achievement, AchievementStatus, ActivityStats } from "./achievements";
 
 /* ---------- Plugin registry ---------- */
 

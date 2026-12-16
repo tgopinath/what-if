@@ -16,6 +16,19 @@ npm run build      # production build of the web app
 Optional: copy `apps/web/.env.example` to `apps/web/.env.local` and set `OPENAI_API_KEY` to enable
 the AI explorer for questions no model covers. Everything else runs offline.
 
+## Story view and goals
+
+- **Story:** in the Lab, "How it unfolds over time" has a Timeline / Story switch. Story retells the run in time
+  order (the question and headline, then immediately, short, medium and long term, what stays the same, and the
+  main assumptions). It only rearranges the model's own output (`packages/engine/src/story.ts`), adds no facts or
+  numbers, and shows the weakest evidence level behind each part.
+- **Goals and achievements:** eleven goals on the Profile page (ask 10 questions, explore 8 domains, branch a
+  future, compare futures, open 5 calculations and so on), with progress bars and a toast when one is earned.
+  They reward exploring, never a particular answer, and are worked out in this browser
+  (`packages/engine/src/achievements.ts`, `apps/web/lib/progress.ts`).
+
+Community sharing is still the Discover page only: public sharing needs the Supabase backend switched on.
+
 ## Android app
 
 The APK bundles the whole app, so it works offline. The engine runs on the phone; only the optional AI explorer needs a server, and it shows as off in the APK.

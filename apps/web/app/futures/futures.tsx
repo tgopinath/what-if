@@ -4,7 +4,8 @@ import clsx from "clsx";
 import { GitBranch, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { progress } from "@/lib/progress";
 import { VisualView } from "@/components/charts";
 import { Button, PageHeader, Section, fmt } from "@/components/ui";
 import { store, useSims } from "@/lib/store";
@@ -36,6 +37,11 @@ export function Futures() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [futures, selected.join(",")],
   );
+  // counts once per visit, when two or more futures are side by side
+  const counted = useRef(false);
+  useEffect(() => {
+    if (runs.length >= 2 && !counted.current) { counted.current = true; progress.compared(); }
+  }, [runs.length]);
 
   if (!sims.length) {
     return (

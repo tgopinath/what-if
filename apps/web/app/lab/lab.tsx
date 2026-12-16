@@ -12,6 +12,8 @@ import { Controls } from "@/components/controls";
 import { Consequences, Insights, Metrics, RealityCheck } from "@/components/panels";
 import { Button, Chip, Section } from "@/components/ui";
 import { store, type SavedSim } from "@/lib/store";
+import { progress } from "@/lib/progress";
+import { StoryView } from "@/components/story";
 
 const MODES: { id: Mode; label: string }[] = [
   { id: "decision", label: "Real-world decision" }, { id: "science", label: "Scientific exploration" }, { id: "forecast", label: "Future forecasting" },
@@ -67,6 +69,10 @@ export function Lab() {
   }, [interp, saved]);
 
   const plugin = pluginId ? getPlugin(pluginId) : null;
+  const [asStory, setAsStory] = useState(false);
+  useEffect(() => {
+    if (interp && pluginId) progress.asked(interp.intent.question, interp.intent.domains, pluginId);
+  }, [interp, pluginId]);
   const deferred = useDeferredValue(inputs);
   const result = useMemo(() => {
     if (!plugin || !interp) return null;
@@ -111,13 +117,13 @@ export function Lab() {
   };
   const save = () => {
     const id = ensureSaved();
-    store.addVersion(id, { pluginId: plugin.id, pluginVersion: plugin.version, inputs: effective, scenarioId, seed });
+    progress.around(() => store.addVersion(id, { pluginId: plugin.id, pluginVersion: plugin.version, inputs: effective, scenarioId, seed }));
     notify("Saved to My Simulations");
   };
   const branch = () => {
     const id = ensureSaved();
     const s = store.get(id);
-    store.addBranch(id, { name: `${scenario?.label ?? "Custom"} #${(s?.branches.length ?? 0) + 1}`, inputs: effective, scenarioId, seed });
+    progress.around(() => store.addBranch(id, { name: `${scenario?.label ?? "Custom"} #${(s?.branches.length ?? 0) + 1}`, inputs: effective, scenarioId, seed }));
     notify("Branched — compare it in Parallel Futures");
   };
   const reset = () => { setInputs(startInputs(plugin.id)); setScenarioId("baseline"); setSeed(42); setAi({ status: "idle" }); };
@@ -243,8 +249,13 @@ export function Lab() {
             </div>
           )}
 
-          <Section eyebrow="Consequences" title="How it unfolds over time">
-            <Consequences result={shown} />
+          <Section eyebrow="Consequences" title="How it unfolds over time" action={
+            <div className="flex gap-1" role="radiogroup" aria-label="How to show the consequences">
+              <Button size="sm" variant={asStory ? "ghost" : "outline"} role="radio" aria-checked={!asStory} onClick={() => setAsStory(false)}>Timeline</Button>
+              <Button size="sm" variant={asStory ? "outline" : "ghost"} role="radio" aria-checked={asStory} onClick={() => { if (!asStory) progress.readStory(); setAsStory(true); }}>Story</Button>
+            </div>
+          }>
+            {asStory ? <StoryView result={shown} question={interp.intent.question} /> : <Consequences result={shown} />}
           </Section>
 
           <Section eyebrow="Butterfly effect" title="What this change touches">
