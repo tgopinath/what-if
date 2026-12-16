@@ -1,0 +1,58 @@
+    // ── WHAT IF (begin) — community sharing for What If? (tgopinath/what-if), wi_ collections.
+    // Everyone uses Firebase anonymous sign-in. Posts hold a question and model inputs, never results.
+    // wi_posts/{postId}: public posts. Reports from 3 different people hide a post (status "hidden")
+    //   until a moderator puts it back ("live") or removes it ("removed").
+    // wi_reports/{postId_uid}: one report per person per post; only moderators can list them.
+    // wi_mods/{uid}: moderators, added by hand in the Firebase console.
+    match /wi_posts/{postId} {
+      function isMod() { return request.auth != null && exists(/databases/$(database)/documents/wi_mods/$(request.auth.uid)); }
+      function fields() { return ['question', 'title', 'pluginId', 'pluginVersion', 'inputs', 'scenarioId', 'seed', 'domains', 'note', 'name', 'author', 'createdAt', 'status', 'reports']; }
+      function str(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
+      function reportPath() { return /databases/$(database)/documents/wi_reports/$(postId + '_' + request.auth.uid); }
+
+      allow get: if resource.data.status == 'live' || (request.auth != null && resource.data.author == request.auth.uid) || isMod();
+      allow list: if resource.data.status == 'live' || isMod();
+      allow create: if request.auth != null && postId.matches('^[0-9a-z]{17}$')
+        && request.resource.data.keys().hasOnly(fields()) && request.resource.data.keys().hasAll(fields())
+        && str(request.resource.data.question, 1, 200) && str(request.resource.data.title, 0, 120)
+        && str(request.resource.data.pluginId, 1, 60) && str(request.resource.data.pluginVersion, 0, 20)
+        && request.resource.data.inputs is map && request.resource.data.inputs.size() <= 40
+        && str(request.resource.data.scenarioId, 1, 40) && request.resource.data.seed is int
+        && request.resource.data.domains is list && request.resource.data.domains.size() <= 8
+        && str(request.resource.data.note, 0, 280) && str(request.resource.data.name, 0, 40)
+        && request.resource.data.author == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.status == 'live' && request.resource.data.reports == 0;
+      // A moderator's decision.
+      allow update: if isMod()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reports'])
+        && request.resource.data.status in ['live', 'hidden', 'removed']
+        && request.resource.data.reports is int && request.resource.data.reports >= 0;
+      // A report: +1, in the same write as a new report document from this person; hides at 3.
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reports', 'status'])
+        && request.resource.data.reports == resource.data.reports + 1
+        && !exists(reportPath()) && existsAfter(reportPath())
+        && (request.resource.data.status == resource.data.status
+            || (resource.data.status == 'live' && request.resource.data.status == 'hidden' && request.resource.data.reports >= 3));
+      allow delete: if request.auth != null && (resource.data.author == request.auth.uid || isMod());
+    }
+    match /wi_reports/{reportId} {
+      allow get: if request.auth != null && (reportId.matches('^[0-9a-z]{17}_' + request.auth.uid + '$')
+        || exists(/databases/$(database)/documents/wi_mods/$(request.auth.uid)));
+      allow list, delete: if request.auth != null && exists(/databases/$(database)/documents/wi_mods/$(request.auth.uid));
+      allow create: if request.auth != null
+        && reportId == request.resource.data.postId + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['postId', 'uid', 'reason', 'note', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.reason in ['spam', 'abuse', 'harm', 'personal', 'misleading', 'other']
+        && request.resource.data.note is string && request.resource.data.note.size() <= 200
+        && request.resource.data.at == request.time
+        && exists(/databases/$(database)/documents/wi_posts/$(request.resource.data.postId));
+      allow update: if false;
+    }
+    match /wi_mods/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+    // ── WHAT IF (end)

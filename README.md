@@ -27,7 +27,24 @@ the AI explorer for questions no model covers. Everything else runs offline.
   They reward exploring, never a particular answer, and are worked out in this browser
   (`packages/engine/src/achievements.ts`, `apps/web/lib/progress.ts`).
 
-Community sharing is still the Discover page only: public sharing needs the Supabase backend switched on.
+## Community sharing
+
+- **Share** in the Lab publishes the question with your current model settings (inputs, scenario, seed), an optional
+  note and an optional display name. Posts hold settings, never results: whoever opens one (`/lab?shared=<id>`)
+  re-runs the same deterministic model on their own device, so every number still comes from the engine.
+- **Discover → From the community** lists the latest posts. Anyone can **Report** a post (one report per person,
+  with a reason); once 3 different people report it, it's hidden until a moderator looks. Authors can delete their own posts.
+- **Before publishing** (`packages/engine/src/community.ts`, tested): no links, email addresses or phone numbers,
+  a short abuse filter, and no questions the safety review marks as restricted (harm, self-harm). Length limits match the rules.
+- **Moderation** (`/moderate`, linked from the Model registry page): hidden posts with their reports, open reports on
+  live posts; put back, remove or dismiss. Moderators are listed by hand in the `wi_mods` collection; the page shows
+  the id to add.
+- **Backend:** Cloud Firestore in the shared Firebase project with anonymous sign-in (`apps/web/lib/community.ts`),
+  chosen over the dormant Supabase schema because it needs no server or new project and also works from the offline
+  Android build when online. Post ids sort newest first, so the feed needs no composite index.
+- **Switch-on step (needs approval):** publish the block in `firebase/what-if.rules` into the shared Firestore rules
+  (between the `WHAT IF (begin/end)` markers, leaving other apps' blocks untouched). Until then Discover says
+  "Community sharing isn't switched on yet" and Share reports that it isn't allowed.
 
 ## Android app
 

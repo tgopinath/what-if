@@ -12,6 +12,7 @@
   "dependencies": {
     "@whatif/engine": "*",
     "clsx": "^2.1.1",
+    "firebase": "^12.19.0",
     "lucide-react": "^1.85.0",
     "next": "^15.5.29",
     "react": "^19.3.1",

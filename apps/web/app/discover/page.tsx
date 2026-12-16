@@ -3,6 +3,7 @@ import { Shuffle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, PageHeader } from "@/components/ui";
+import { CommunityFeed } from "./community-feed";
 
 const THOUGHT = [
   { q: "What if Earth's gravity doubled?", why: "Air pressure doubles too — and the Moon swings closer." },
@@ -34,6 +35,7 @@ export default function Discover() {
           </li>
         ))}
       </ul>
+      <CommunityFeed />
     </div>
   );
 }

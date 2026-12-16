@@ -1,7 +1,9 @@
 "use client";
-import { defaults, getPlugin, interpret, simulate, type Inputs, type Mode, type SimResult } from "@whatif/engine";
+import { defaults, getPlugin, interpret, plugins, simulate, type Inputs, type Mode, type SimResult } from "@whatif/engine";
+
+const hasPlugin = (id: string) => plugins().some((p) => p.id === id);
 import clsx from "clsx";
-import { AlertTriangle, Bookmark, Check, Dices, GitBranch, RotateCcw, Sparkles } from "lucide-react";
+import { AlertTriangle, Bookmark, Check, Dices, GitBranch, Globe2, RotateCcw, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
@@ -14,6 +16,8 @@ import { Button, Chip, Section } from "@/components/ui";
 import { store, type SavedSim } from "@/lib/store";
 import { progress } from "@/lib/progress";
 import { StoryView } from "@/components/story";
+import { ShareSheet } from "@/components/community";
+import { getPost } from "@/lib/community";
 
 const MODES: { id: Mode; label: string }[] = [
   { id: "decision", label: "Real-world decision" }, { id: "science", label: "Scientific exploration" }, { id: "forecast", label: "Future forecasting" },
@@ -30,9 +34,29 @@ export function Lab() {
   const params = useSearchParams();
   const router = useRouter();
   const savedParam = params.get("id");
+  const sharedParam = params.get("shared");
   // undefined = not loaded yet; null = no saved simulation
-  const [saved, setSaved] = useState<SavedSim | null | undefined>(savedParam ? undefined : null);
-  useEffect(() => { setSaved(savedParam ? store.get(savedParam) ?? null : null); }, [savedParam]);
+  const [saved, setSaved] = useState<SavedSim | null | undefined>(savedParam || sharedParam ? undefined : null);
+  const [sharedError, setSharedError] = useState<string | null>(null);
+  useEffect(() => {
+    if (sharedParam && !savedParam) {
+      // A community post: the question and the poster's model settings, re-run here (it isn't added to My Simulations).
+      let live = true;
+      setSaved(undefined);
+      getPost(sharedParam)
+        .then((p) => {
+          if (!live) return;
+          if (!p) { setSharedError("This post isn't available. It may have been removed."); setSaved(null); return; }
+          const at = new Date(p.createdAt).toISOString();
+          setSaved({ id: `shared:${p.id}`, question: p.question, pluginId: p.pluginId, title: p.title, domains: p.domains, branches: [], createdAt: at, updatedAt: at,
+            versions: [{ id: p.id, pluginId: p.pluginId, pluginVersion: p.pluginVersion, inputs: p.inputs, scenarioId: p.scenarioId, seed: p.seed, createdAt: at }] });
+        })
+        .catch((e: Error) => { if (live) { setSharedError(e.message); setSaved(null); } });
+      return () => { live = false; };
+    }
+    setSaved(savedParam ? store.get(savedParam) ?? null : null);
+  }, [savedParam, sharedParam]);
+  const isShared = !!saved?.id.startsWith("shared:");
   const question = saved?.question ?? params.get("q") ?? "";
   const liveId = useRef<string | null>(null);
 
@@ -57,19 +81,20 @@ export function Lab() {
     if (saved && saved.id === liveId.current) return; // we just saved this session; keep the user's current state
     liveId.current = saved?.id ?? null;
     const last = saved?.versions.at(-1);
-    const id = saved?.pluginId ?? interp.chosen;
+    const id = saved?.pluginId && hasPlugin(saved.pluginId) ? saved.pluginId : interp.chosen;
     setPluginId(id);
     setMode(interp.intent.mode);
     setInputs(last?.inputs ?? startInputs(id));
     setScenarioId(last?.scenarioId ?? "baseline");
     setSeed(last?.seed ?? 42);
-    setSavedId(saved?.id ?? null);
+    setSavedId(saved && !saved.id.startsWith("shared:") ? saved.id : null);
     setAi({ status: "idle" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [interp, saved]);
 
   const plugin = pluginId ? getPlugin(pluginId) : null;
   const [asStory, setAsStory] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   useEffect(() => {
     if (interp && pluginId) progress.asked(interp.intent.question, interp.intent.domains, pluginId);
   }, [interp, pluginId]);
@@ -95,6 +120,15 @@ export function Lab() {
   }, [pluginId]);
 
   if (saved === undefined) return <p className="text-ink-3">Opening your simulation…</p>;
+  if (!question && sharedError) {
+    return (
+      <div className="mx-auto max-w-3xl pt-10">
+        <p className="eyebrow mb-3">Community</p>
+        <h1 className="mb-3 font-display text-4xl text-ink">{sharedError}</h1>
+        <Link href="/discover" className="text-accent underline-offset-2 hover:underline">Back to Discover</Link>
+      </div>
+    );
+  }
   if (!question) {
     return (
       <div className="mx-auto max-w-3xl pt-10">
@@ -155,9 +189,17 @@ export function Lab() {
           <Button variant="outline" size="sm" onClick={reset} title="Back to the original scenario"><RotateCcw size={14} /> Reset</Button>
           {plugin.methods.includes("monte-carlo") && <Button variant="outline" size="sm" onClick={() => setSeed((s) => s + 1)} title="Run a new random set of futures"><Dices size={14} /> Replay</Button>}
           <Button variant="outline" size="sm" onClick={branch}><GitBranch size={14} /> Branch</Button>
+          <Button variant="outline" size="sm" onClick={() => setShareOpen(true)} title="Share this question and your settings on Discover"><Globe2 size={14} /> Share</Button>
           <Button size="sm" onClick={save}><Bookmark size={14} /> Save</Button>
         </div>
       </div>
+      {isShared && (
+        <p className="mb-5 rounded-xl border border-line bg-surface-2 p-3 text-[13px] text-ink-2">
+          Shared by the community. These are the poster&apos;s settings, re-run on this device; change anything to explore further, and Save to keep your own copy.
+        </p>
+      )}
+      <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)}
+        post={{ question: interp.intent.question, title: plugin.title, pluginId: plugin.id, pluginVersion: plugin.version, inputs: effective, scenarioId, seed, domains: interp.intent.domains }} />
 
       {interp.safety.notices.length > 0 && (
         <div className={clsx("mb-5 flex gap-3 rounded-xl border p-3.5 text-[13px]", interp.safety.level === "restricted" ? "border-[var(--ev-speculative)] bg-surface" : "border-line bg-surface-2")}>

@@ -20,7 +20,8 @@ export default function Admin() {
           </Section>
         ))}
       </div>
-      <p className="mt-6 text-xs text-ink-3">Validation: each plugin is covered by <code className="num">packages/engine/test</code> — physical limits, solver accuracy, reproducibility from seed, and the output contract (every number has a formula; every graph edge has both nodes).</p>
+      <p className="mt-6 text-sm text-ink-2">Community posts are moderated on the <a href="/moderate" className="text-accent hover:underline">moderation page</a>.</p>
+      <p className="mt-3 text-xs text-ink-3">Validation: each plugin is covered by <code className="num">packages/engine/test</code> — physical limits, solver accuracy, reproducibility from seed, and the output contract (every number has a formula; every graph edge has both nodes).</p>
     </div>
   );
 }

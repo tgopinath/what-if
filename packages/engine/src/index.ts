@@ -128,3 +128,5 @@ export function simulateAll(req: Omit<SimRequest, "scenarioId">) {
 export function catalog() {
   return plugins().map(({ id, version, title, summary, domains, methods, mode, examples, inputs, scenarios, limitations }) => ({ id, version, title, summary, domains, methods, mode, examples, inputs, scenarios, limitations }));
 }
+export { LIMITS as SHARE_LIMITS, AUTO_HIDE_REPORTS, REPORT_REASONS, normalizePost, checkPost, postId, isPostId, afterReport } from "./community";
+export type { SharedPost, ShareProblem, PostStatus, ReportReason } from "./community";
