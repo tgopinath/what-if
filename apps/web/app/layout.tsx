@@ -40,6 +40,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="app-main md:pb-10 md:pl-[232px]">
           <div className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-8 sm:pt-10">{children}</div>
         </main>
+        {/* Shared language list (public/lang). data-wait: it starts after hydration. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/lang/lang.js?v=b3dcfbc1" data-slot="[data-lang-slot]" data-wait="" />
       </body>
     </html>
   );

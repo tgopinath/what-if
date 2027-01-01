@@ -45,6 +45,7 @@ export function Nav() {
           <Link href="/admin" className={clsx("flex items-center gap-3 rounded-lg px-3 py-2 text-sm", active("/admin") ? "bg-accent-soft text-ink" : "text-ink-3 hover:text-ink")}>
             <Settings2 size={17} strokeWidth={1.8} /> Model registry
           </Link>
+          <span data-lang-slot="" className="flex px-1 pt-2" />
           <p className="px-3 pt-3 text-[11px] leading-snug text-ink-3">Every number has a model behind it. Tap any figure to see how it was calculated.</p>
         </div>
       </aside>
@@ -55,6 +56,7 @@ export function Nav() {
           <span className="font-display text-[24px] leading-none text-accent">?</span>
         </Link>
         <div className="flex items-center gap-1">
+          <span data-lang-slot="" className="flex shrink-0" />
           <Link href="/discover" aria-label="Discover" className={clsx("grid size-11 place-items-center rounded-full", active("/discover") ? "bg-accent-soft text-ink" : "text-ink-2")}><Sparkles size={20} strokeWidth={1.8} /></Link>
           <Link href="/profile" aria-label="Profile" className={clsx("grid size-11 place-items-center rounded-full", active("/profile") ? "bg-accent-soft text-ink" : "text-ink-2")}><UserRound size={20} strokeWidth={1.8} /></Link>
         </div>
